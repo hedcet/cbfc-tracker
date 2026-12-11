@@ -16,7 +16,7 @@ Made for [r/kerala_boxoffice](https://www.reddit.com/r/kerala_boxoffice/), but a
 
 - Each member can follow up to 3 words (moderators: no limit).
 - A word must be one word of 2–20 letters or digits.
-- "N new" shows how many matching films arrived since you started following.
+- "N New" shows how many matching films arrived since you started following.
 - Moderators can make a word **public**, so everyone in the subreddit sees it.
 
 **Alerts.** Messages arrive in a single modmail conversation from the subreddit:
