@@ -97,18 +97,26 @@ function watchable(raw: string): string {
 }
 
 /* ---------------- shared UI ---------------- */
+// rows per page: as many as fit the post's real height (rows are 50px at
+// least), PAGE at most, so a short post never hides a row under the pager
+let per = PAGE
+function fitPer(): void {
+  const list = [$('sList'), $('wList')].find(l => l.clientHeight > 0)
+  if (list)
+    per = Math.max(3, Math.min(PAGE, Math.floor(list.clientHeight / 50)))
+}
 function pager(
   id: string,
   key: 'w' | 's',
   total: number,
   rerender: () => void,
 ): number {
-  const pages = Math.max(1, Math.ceil(total / PAGE))
+  const pages = Math.max(1, Math.ceil(total / per))
   page[key] = Math.min(page[key], pages - 1)
   const el = $(id)
   el.style.visibility = pages > 1 ? 'visible' : 'hidden'
   // ( ‹ )  2 / 9  ( › )
-  el.innerHTML = `<button class="icon" type="button" title="Previous page" aria-label="Previous page" ${page[key] ? '' : 'disabled'}>${ICON.prev}</button><span aria-live="polite">${page[key] + 1} / ${pages}</span><button class="icon" type="button" title="Next page" aria-label="Next page" ${page[key] < pages - 1 ? '' : 'disabled'}>${ICON.next}</button>`
+  el.innerHTML = `<button class="icon" type="button" aria-label="Previous page" ${page[key] ? '' : 'disabled'}>${ICON.prev}</button><span aria-live="polite">${page[key] + 1} / ${pages}</span><button class="icon" type="button" aria-label="Next page" ${page[key] < pages - 1 ? '' : 'disabled'}>${ICON.next}</button>`
   ;(el.firstElementChild as HTMLButtonElement).onclick = () => {
     page[key]--
     rerender()
@@ -117,7 +125,7 @@ function pager(
     page[key]++
     rerender()
   }
-  return page[key] * PAGE
+  return page[key] * per
 }
 
 // plain text until the server sends a random title: "Search films, like KANTARA"
@@ -158,7 +166,7 @@ function watchOrder(): Keyword[] {
 }
 const jumpTo = (word: string): void => {
   const i = watchOrder().findIndex(k => k.word === word)
-  if (i >= 0) page.w = Math.floor(i / PAGE)
+  if (i >= 0) page.w = Math.floor(i / per)
 }
 
 function renderWatch(): void {
@@ -174,11 +182,11 @@ function renderWatch(): void {
     wError ||
     (list.length
       ? [
-          `${num(list.length)} keyword${list.length === 1 ? '' : 's'}`,
+          `${num(list.length)} Keyword${list.length === 1 ? '' : 's'}`,
           signed
-            ? `${num(list.filter(k => k.following).length)} following`
+            ? `${num(list.filter(k => k.following).length)} Following`
             : '',
-          isMod && hidden ? `${num(hidden)} private` : '',
+          isMod && hidden ? `${num(hidden)} Private` : '',
         ]
           .filter(Boolean)
           .join(' · ')
@@ -187,17 +195,17 @@ function renderWatch(): void {
   const start = pager('wPager', 'w', list.length, renderWatch)
   $('wList').innerHTML =
     list
-      .slice(start, start + PAGE)
+      .slice(start, start + per)
       .map(k => {
         const on = k.following
         const owner = k.owner === viewer
         const id = esc(k.word)
         const chip = k.fresh
-          ? `<span class="chip" role="button" tabindex="0" title="${k.fresh.toLocaleString('en-IN')} new: show matches" data-act="search-for" data-id="${id}">${num(k.fresh)} new ›</span>`
+          ? `<span class="chip" role="button" tabindex="0" aria-label="${k.fresh.toLocaleString('en-IN')} New: show matches" data-act="search-for" data-id="${id}">${num(k.fresh)} New ›</span>`
           : ''
-        // "u/kochi_fan + 2 followers" (owner + the others); "You + 2 followers" for your own
+        // "u/kochi_fan + 2 Followers" (owner + the others); "You + 2 Followers" for your own
         const plural = (x: number): string =>
-          `${num(x)} follower${x === 1 ? '' : 's'}`
+          `${num(x)} Follower${x === 1 ? '' : 's'}`
         const who = owner ? 'You' : isMod ? `u/${k.owner}` : ''
         const line2 = who
           ? k.followers > 1
@@ -207,12 +215,12 @@ function renderWatch(): void {
         const label = on ? 'Unfollow' : 'Follow'
         const off = !signed || busy ? 'disabled' : ''
         const acts = [
-          `<button class="icon bell ${on ? 'on' : ''}" type="button" ${off} title="${signed ? label : 'Log in to follow'}" aria-label="${label}" aria-pressed="${on}" data-act="${on ? 'unfollow' : 'follow'}" data-id="${id}">${on ? ICON.bellOn : ICON.bell}</button>`,
+          `<button class="icon bell ${on ? 'on' : ''}" type="button" ${off} aria-label="${label}" aria-pressed="${on}" data-act="${on ? 'unfollow' : 'follow'}" data-id="${id}">${on ? ICON.bellOn : ICON.bell}</button>`,
         ]
         if (isMod) {
           const a = k.public ? 'Make private' : 'Make public'
           acts.push(
-            `<button class="icon pub ${k.public ? 'on' : ''}" type="button" ${off} title="${a}" aria-label="${a}" aria-pressed="${k.public}" data-act="${k.public ? 'private' : 'public'}" data-id="${id}">${ICON.globe}</button>`,
+            `<button class="icon pub ${k.public ? 'on' : ''}" type="button" ${off} aria-label="${a}" aria-pressed="${k.public}" data-act="${k.public ? 'private' : 'public'}" data-id="${id}">${ICON.globe}</button>`,
           )
         }
         return `<div class="row"><div class="grow"><div class="l1 kw"><span class="kwt">${esc(up(k.word))}</span>${chip}</div><div class="l2">${esc(line2)}</div></div><div class="acts">${acts.join('')}</div></div>`
@@ -274,12 +282,12 @@ async function addKeyword(raw: string): Promise<boolean> {
 }
 
 /* ---------------- search + certificate sheet ---------------- */
-// "12,377 films"
+// "12,377 Films"
 function totalLine(n: number): string {
   if (certsState === 'loading') return 'Loading…'
   if (certsState === 'error')
     return '<span class="err-text">Couldn’t load films</span> · <a role="button" tabindex="0" data-act="retry">Retry</a>'
-  return n ? `${n.toLocaleString('en-IN')} films` : 'No films yet'
+  return n ? `${n.toLocaleString('en-IN')} Films` : 'No films yet'
 }
 
 function renderSearch(): void {
@@ -450,7 +458,7 @@ async function loadSearch(): Promise<void> {
   const q = norm($<HTMLInputElement>('sInput').value)
   try {
     const rsp = await fetch(
-      `${Endpoint.Search}?q=${encodeURIComponent(q)}&page=${page.s}`,
+      `${Endpoint.Search}?q=${encodeURIComponent(q)}&page=${page.s}&n=${per}`,
       {headers: {Accept: 'application/json'}},
     )
     if (!rsp.ok) throw new Error(`search ${rsp.status}`)
@@ -492,6 +500,7 @@ if (searchTab) searchTab.innerHTML = `${ICON.search}Search`
 $('wAdd').innerHTML = `${ICON.plus}Add`
 $('sheetClose').innerHTML = ICON.close
 $('sClear').innerHTML = ICON.close
+fitPer()
 placeholders()
 renderWatch()
 renderSearch()

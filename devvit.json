@@ -50,26 +50,22 @@
     "subreddit": {
       "archivePost": {
         "defaultValue": false,
-        "helpText": "Every day at 00:00 IST: one post with all new certificates",
         "label": "Daily archive post",
         "type": "boolean"
       },
       "initialData": {
         "defaultValue": "",
-        "helpText": "One-time import on save; clear after",
         "label": "Initial data (JSON)",
         "type": "paragraph",
         "validationEndpoint": "/internal/settings/initial-data"
       },
       "postTitle": {
         "defaultValue": "🎬 CBFC Certificates: Search & Watchlist (Unofficial)",
-        "helpText": "Shown as the post title",
         "label": "Title",
         "type": "string"
       },
       "trackerPost": {
         "defaultValue": "",
-        "helpText": "Optional: post to read new certificates from",
         "label": "Source post ID",
         "placeholder": "123456",
         "type": "string",

@@ -109,15 +109,19 @@ async function sorted(): Promise<Cache> {
 }
 
 /** One page of certificates whose title contains q (all when q is empty). */
-export async function searchCerts(q: string, page: number): Promise<SearchRsp> {
+export async function searchCerts(
+  q: string,
+  page: number,
+  per: number = PAGE,
+): Promise<SearchRsp> {
   const {rows, titles, names} = await sorted()
   const k = norm(q)
   const pick = (): string =>
     names[Math.floor(Math.random() * names.length)] ?? '' // none: plain text
   const hits = k ? rows.filter((_, i) => titles[i]?.includes(k)) : rows
-  const start = Math.max(0, page) * PAGE
+  const start = Math.max(0, page) * per
   return {
-    certs: hits.slice(start, start + PAGE),
+    certs: hits.slice(start, start + per),
     hints: [pick(), pick()],
     total: hits.length,
   }

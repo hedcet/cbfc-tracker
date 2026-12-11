@@ -6,6 +6,7 @@ import {
   EndpointMethod,
   type ErrorRsp,
   type MeRsp,
+  PAGE,
   type SearchRsp,
   type WatchActRsp,
   type WatchReq,
@@ -185,6 +186,7 @@ async function route(
         rsp = await searchCerts(
           query.get('q') ?? '',
           Number(query.get('page')) || 0,
+          Math.min(PAGE, Math.max(1, Number(query.get('n')) || PAGE)),
         )
         break
       case Endpoint.OnMenuNewPost:

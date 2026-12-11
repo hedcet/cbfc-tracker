@@ -433,7 +433,7 @@ test('limits: 3rd message in an hour waits; toggled back = nothing', async () =>
   const last = sent.filter(m => m.to === 'dan').at(-1)?.body ?? ''
   assert.match(
     last,
-    /^📦 \*\*1 update, grouped\*\* · max 2 messages\/hour\n\n🔔 Alerts \*\*ON\*\*: TOXIC {2}\nNot interested\? \[Unfollow\]/,
+    /^📦 \*\*1 Update\*\* · Max 2 messages\/hour\n\n🔔 Alerts \*\*ON\*\*: TOXIC {2}\nNot interested\? \[Unfollow\]/,
   )
 })
 
@@ -470,7 +470,7 @@ test('limits: over 8 a day, one grouped message a day', async () => {
   await post(Endpoint.OnSchedulerSync, {})
   assert.match(
     sent.at(-1)?.body ?? '',
-    /^📦 \*\*1 update, grouped\*\* · max 8 messages\/day/,
+    /^📦 \*\*1 Update\*\* · Max 8 messages\/day/,
   )
   assert.equal(await redis.hGet('mode', 'dan'), undefined) // 1 held: normal
 })
@@ -520,7 +520,7 @@ test('alerts: over 2 an hour, the rest wait for the grouped message', async () =
   assert.equal(eve.length, 1)
   assert.match(
     eve[0]?.body ?? '',
-    /^📦 \*\*1 update, grouped\*\*.*\n\n\*\*LEO: 1 new certificate\*\*/,
+    /^📦 \*\*1 Update\*\*.*\n\n\*\*LEO: 1 new certificate\*\*/,
   )
 })
 

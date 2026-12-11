@@ -251,12 +251,12 @@ function notesText(notes: [string, State][], url: string): string {
   ].join(BR)
 }
 
-// "📦 **3 updates, grouped** · max 2 messages/hour" (or 8 messages/day)
+// "📦 **3 Updates** · Max 2 messages/hour" (or 8 messages/day)
 const digestHead = (n: number, m: Mode['m']): string =>
-  `📦 **${n.toLocaleString('en-IN')} update${n === 1 ? '' : 's'}, grouped** · ${
+  `📦 **${n.toLocaleString('en-IN')} Update${n === 1 ? '' : 's'}** · ${
     m === 'daily'
-      ? `max ${PER_DAY} messages/day`
-      : `max ${PER_HOUR} messages/hour`
+      ? `Max ${PER_DAY} messages/day`
+      : `Max ${PER_HOUR} messages/hour`
   }`
 
 // message times of a user, last day only
